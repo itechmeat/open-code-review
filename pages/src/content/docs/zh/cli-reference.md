@@ -246,6 +246,7 @@ ocr rules check [--repo <path>] [--rule <path>] <file>
 | 命令 | 作用 |
 | --- | --- |
 | `ocr config set <key> <value>` | 保存一个配置项。 |
+| `ocr config get [key]` | 打印已保存的值（`ocr config get provider`、`ocr config get model`）；密钥会被遮蔽。不带 key 时打印整个文件。 |
 | `ocr config unset <key>` | 清除已保存的配置值，或删除自定义供应商或 MCP 服务器。 |
 | `ocr config provider` | 交互式配置供应商。 |
 | `ocr config model` | 切换模型。 |

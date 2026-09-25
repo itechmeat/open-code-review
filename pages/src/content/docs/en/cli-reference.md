@@ -246,6 +246,7 @@ ocr rules check [--repo <path>] [--rule <path>] <file>
 | Command | What it does |
 | --- | --- |
 | `ocr config set <key> <value>` | Persist a config value to `~/.opencodereview/config.json`. |
+| `ocr config get [key]` | Print a saved value (`ocr config get provider`, `ocr config get model`); secrets are masked. No key prints the whole file. |
 | `ocr config unset <key>` | Clear a saved key or delete a custom provider or MCP server. |
 | `ocr config provider` | Interactive provider-setup TUI. |
 | `ocr config model` | Interactive model-selection TUI. |

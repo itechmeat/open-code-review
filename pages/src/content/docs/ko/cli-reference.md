@@ -246,6 +246,7 @@ ocr rules check [--repo <path>] [--rule <path>] <file>
 | 명령 | 하는 일 |
 | --- | --- |
 | `ocr config set <key> <value>` | 설정값을 `~/.opencodereview/config.json`에 저장합니다. |
+| `ocr config get [key]` | 저장된 값을 출력합니다(`ocr config get provider`, `ocr config get model`). 비밀값은 가려집니다. 키를 생략하면 파일 전체를 출력합니다. |
 | `ocr config unset <key>` | 저장된 설정값을 지우거나 커스텀 프로바이더 또는 MCP 서버를 삭제합니다. |
 | `ocr config provider` | 대화형 프로바이더 설정 TUI입니다. |
 | `ocr config model` | 대화형 모델 선택 TUI입니다. |

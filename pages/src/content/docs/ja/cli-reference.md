@@ -246,6 +246,7 @@ ocr rules check [--repo <path>] [--rule <path>] <file>
 | コマンド | 役割 |
 | --- | --- |
 | `ocr config set <key> <value>` | 設定値を `~/.opencodereview/config.json` に永続化します。 |
+| `ocr config get [key]` | 保存済みの値を表示します（`ocr config get provider`、`ocr config get model`）。シークレットはマスクされます。key を省略するとファイル全体を表示します。 |
 | `ocr config unset <key>` | 保存済みの設定値をクリアするか、カスタムプロバイダーまたは MCP サーバーを削除します。 |
 | `ocr config provider` | 対話的なプロバイダー設定 TUI。 |
 | `ocr config model` | 対話的な model 選択 TUI。 |

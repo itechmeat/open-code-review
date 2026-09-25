@@ -246,6 +246,7 @@ ocr rules check [--repo <path>] [--rule <path>] <file>
 | Команда | Назначение |
 | --- | --- |
 | `ocr config set <key> <value>` | Сохраняет значение конфигурации в `~/.opencodereview/config.json`. |
+| `ocr config get [key]` | Выводит сохранённое значение (`ocr config get provider`, `ocr config get model`); секреты маскируются. Без ключа выводит весь файл. |
 | `ocr config unset <key>` | Сбрасывает сохранённую настройку или удаляет пользовательского провайдера либо MCP-сервер. |
 | `ocr config provider` | Интерактивный TUI для настройки провайдера. |
 | `ocr config model` | Интерактивный TUI для выбора модели. |
