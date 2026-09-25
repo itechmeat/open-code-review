@@ -116,9 +116,9 @@ func TestWorkspaceToolsReachModelAndManifest(test *testing.T) {
 			if !strings.Contains(seen["new-read"], "Value = 3") {
 				test.Errorf("new tool read staged content: %q", seen["new-read"])
 			}
-			const wantLiteralMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true."
-			if got := seen["literal-miss"]; got != wantLiteralMiss {
-				test.Errorf("literal search miss sent to model: got %q, want %q", got, wantLiteralMiss)
+			const wantFallback = "Note: no line contains the literal text \"Value|Missing\" (search_text is literal unless use_perl_regexp is true, so '|' is not alternation). Showing lines that contain any of \"Value\", \"Missing\" instead.\nFile: version.go\nMatch lines: 1\n2|const Value = 3\n\n"
+			if got := seen["literal-miss"]; got != wantFallback {
+				test.Errorf("literal search miss sent to model: got %q, want %q", got, wantFallback)
 			}
 			if !unborn && (!strings.Contains(seen["old-read"], "Value = 1") || !strings.Contains(seen["old-search"], "Value = 1") || !strings.Contains(seen["old-find"], "version.go")) {
 				test.Errorf("old tools did not use HEAD: %v", seen)

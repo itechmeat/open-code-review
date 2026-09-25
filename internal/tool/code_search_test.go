@@ -173,8 +173,9 @@ func TestCodeSearchProvider_SearchModeFeedback(t *testing.T) {
 	writeTestFile(t, dir, "footer.txt", "Footer\n")
 	provider := NewCodeSearch(&FileReader{RepoDir: dir, Mode: ModeWorkspace})
 	args := map[string]any{"search_text": "Footer|footer.contact", "file_patterns": []any{"footer.txt"}}
-	if got, err := provider.Execute(t.Context(), args); err != nil || got != wantLiteralSearchMiss {
-		t.Fatalf("default literal search: got %q, %v; want %q", got, err, wantLiteralSearchMiss)
+	wantFallback := "Note: no line contains the literal text \"Footer|footer.contact\" (search_text is literal unless use_perl_regexp is true, so '|' is not alternation). Showing lines that contain any of \"Footer\", \"footer.contact\" instead.\nFile: footer.txt\nMatch lines: 1\n1|Footer\n\n"
+	if got, err := provider.Execute(t.Context(), args); err != nil || got != wantFallback {
+		t.Fatalf("default literal search: got %q, %v; want %q", got, err, wantFallback)
 	}
 	args["use_perl_regexp"] = true
 	if got, err := provider.Execute(t.Context(), args); err != nil || got != "File: footer.txt\nMatch lines: 1\n1|Footer\n\n" {
@@ -1102,6 +1103,84 @@ func TestCodeSearchExcerptsWithCRLFAndGitColumns(t *testing.T) {
 		result, err := search.Execute(t.Context(), map[string]any{"search_text": tc.query})
 		if err != nil || !strings.Contains(result, tc.want) {
 			t.Fatalf("search for %q: got %q, %v, want row %q", tc.query, result, err, tc.want)
+		}
+	}
+}
+
+func TestCodeSearchProvider_Execute_LiteralPipeFallsBackToAlternatives(t *testing.T) {
+	dir := setupTestRepo(t)
+	for _, tc := range []struct {
+		name string
+		ref  string
+	}{{"workspace", ""}, {"commit", getHeadCommit(t, dir)}} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := NewCodeSearch(&FileReader{RepoDir: dir, Ref: tc.ref, Mode: ModeWorkspace})
+			got, err := p.Execute(context.Background(), map[string]any{"search_text": "func Hello|func Util"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, want := range []string{"hello.go", "pkg/util.go", "use_perl_regexp", `"func Hello"`} {
+				if !strings.Contains(got, want) {
+					t.Errorf("result missing %q:\n%s", want, got)
+				}
+			}
+			if !strings.HasPrefix(got, "Note: ") {
+				t.Errorf("fallback must be labelled as such:\n%s", got)
+			}
+		})
+	}
+}
+
+func TestCodeSearchProvider_Execute_LiteralPipeNoMatchExplainsSemantics(t *testing.T) {
+	dir := setupTestRepo(t)
+	p := NewCodeSearch(&FileReader{RepoDir: dir, Mode: ModeWorkspace})
+	got, err := p.Execute(context.Background(), map[string]any{"search_text": "nopeA|nopeB"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(got, "No matches found") || !strings.Contains(got, "use_perl_regexp") {
+		t.Fatalf("no-match result must explain the literal semantics, got: %s", got)
+	}
+}
+
+func TestCodeSearchProvider_Execute_LiteralPipeMatchIsKept(t *testing.T) {
+	dir := setupTestRepo(t)
+	if err := os.WriteFile(filepath.Join(dir, "pipe.sh"), []byte("cat a | grep b\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	p := NewCodeSearch(&FileReader{RepoDir: dir, Mode: ModeWorkspace})
+	got, err := p.Execute(context.Background(), map[string]any{"search_text": "a | grep"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.HasPrefix(got, "Note: ") || !strings.Contains(got, "pipe.sh") {
+		t.Fatalf("a literal '|' that matches must be returned as is, got: %s", got)
+	}
+}
+
+func TestCodeSearchProvider_Execute_PerlAlternationUntouched(t *testing.T) {
+	dir := setupTestRepo(t)
+	p := NewCodeSearch(&FileReader{RepoDir: dir, Mode: ModeWorkspace})
+	got, err := p.Execute(context.Background(), map[string]any{"search_text": "nopeA|nopeB", "use_perl_regexp": true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != CodeSearchNoMatches(true) {
+		t.Fatalf("regex searches must not get the literal fallback, got: %s", got)
+	}
+}
+
+func TestLiteralAlternatives(t *testing.T) {
+	for in, want := range map[string][]string{
+		"a|b":   {"a", "b"},
+		"a||b":  {"a", "b"},
+		"a|":    nil,
+		"|":     nil,
+		"plain": nil,
+		"x | y": {"x ", " y"},
+	} {
+		if got := literalAlternatives(in); !slices.Equal(got, want) {
+			t.Errorf("literalAlternatives(%q) = %q, want %q", in, got, want)
 		}
 	}
 }
