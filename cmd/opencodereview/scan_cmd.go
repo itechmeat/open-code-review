@@ -29,6 +29,8 @@ type scanOptions struct {
 	repoDir               string
 	paths                 string
 	excludes              string
+	includes              string
+	includeDocs           bool
 	outputFormat          string
 	audience              string
 	outputPath            string
@@ -151,6 +153,7 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 		return err
 	}
 	applyCLIExcludes(cc, splitPaths(opts.excludes))
+	applyCLIIncludes(cc, splitPaths(opts.includes), opts.includeDocs)
 
 	scanTpl, err := loadScanTemplate(opts.maxTools, opts.batch)
 	if err != nil {

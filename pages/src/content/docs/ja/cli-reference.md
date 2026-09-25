@@ -77,6 +77,8 @@ ocr scan --path src,lib --preview
 | `--repo <path>` | カレントディレクトリ | Git リポジトリのルート。 |
 | `--rule <path>` | — | カスタム JSON レビュールールファイルのパス。プロジェクトレベルおよびグローバルの `rule.json` を上書きします。 |
 | `--exclude <patterns>` | — | カンマ区切りのパターンを `rule.json` の除外条件に追加。 |
+| `--include <patterns>` | — | 既定ではフィルタされる拡張子やパスでもレビュー対象にする gitignore 形式のパターン（カンマ区切り、例: `**/*.bat`）。`rule.json` の include とマージされます。`--exclude` が優先します。 |
+| `--include-docs` | `false` | ドキュメントファイル（`**/*.{md,mdx,markdown,rst,adoc}`）も組み込みの `documentation.md` ルールでレビューします。文体ではなく、CHANGELOG の項目や記載されたフラグ・パス・例をコードと照合します。既定ではオフです。 |
 | `--background <text>` `-b` | — | 今回の背景情報。 |
 | `--preview` `-p` | `false` | モデルを使わずに対象と除外理由を表示。SARIF 不可。 |
 | `--resume <session-id>` | — | 互換のある実行を再開。`--preview` 併用不可。 |

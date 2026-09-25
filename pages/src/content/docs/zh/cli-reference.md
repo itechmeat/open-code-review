@@ -77,6 +77,8 @@ ocr scan --path src,lib --preview
 | `--repo <path>` | 当前目录 | 仓库根目录。 |
 | `--rule <path>` | — | 自定义 JSON 审查规则文件路径。覆盖项目级与全局 `rule.json`。 |
 | `--exclude <patterns>` | — | 逗号分隔的模式，与 `rule.json` 中的 `exclude` 合并。 |
+| `--include <patterns>` | — | 逗号分隔的 gitignore 风格模式，即使扩展名或路径默认被过滤也会评审（如 `**/*.bat`）；与 `rule.json` 的 include 合并。`--exclude` 仍然优先。 |
+| `--include-docs` | `false` | 同时评审文档文件（`**/*.{md,mdx,markdown,rst,adoc}`），使用内置 `documentation.md` 规则：对照代码检查 CHANGELOG 条目、文档中的参数、路径和示例，而不是文风。默认关闭。 |
 | `--background <text>` `-b` | — | 本次任务的需求或背景。 |
 | `--preview` `-p` | `false` | 只列出文件和排除原因，不调用模型。不支持 SARIF。 |
 | `--resume <session-id>` | — | 恢复兼容的会话。不能与 `--preview` 同用。 |

@@ -77,6 +77,8 @@ ocr scan --path src,lib --preview
 | `--repo <path>` | current dir | Git repository root. |
 | `--rule <path>` | — | Path to a custom JSON review rule file. Overrides the project-level and global `rule.json`. |
 | `--exclude <patterns>` | — | Comma-separated patterns added to `rule.json` exclusions. |
+| `--include <patterns>` | — | Comma-separated gitignore-style patterns to review even when their extension or path is filtered by default (e.g., `**/*.bat`); merged with the `include` section of `rule.json`. `--exclude` still wins. |
+| `--include-docs` | `false` | Also review documentation files (`**/*.{md,mdx,markdown,rst,adoc}`) with the built-in `documentation.md` rule, which checks CHANGELOG entries, documented flags, paths and examples against the code rather than prose style. Off by default. |
 | `--background <text>` `-b` | — | Context for this run. |
 | `--preview` `-p` | `false` | List files and exclusions without calling a model. No SARIF. |
 | `--resume <session-id>` | — | Resume a compatible run. Not with `--preview`. |

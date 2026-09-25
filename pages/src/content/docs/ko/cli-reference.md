@@ -77,6 +77,8 @@ ocr scan --path src,lib --preview
 | `--repo <path>` | 현재 디렉터리 | Git 저장소 루트. |
 | `--rule <path>` | — | 커스텀 JSON 리뷰 규칙 파일 경로. 프로젝트 수준과 전역 `rule.json`을 덮어씁니다. |
 | `--exclude <patterns>` | — | 쉼표로 구분한 패턴을 `rule.json` 제외 목록에 추가. |
+| `--include <patterns>` | — | 확장자나 경로가 기본으로 걸러지는 파일도 리뷰할 gitignore 형식 패턴(쉼표 구분, 예: `**/*.bat`). `rule.json`의 include와 합쳐집니다. `--exclude`가 여전히 우선합니다. |
+| `--include-docs` | `false` | 문서 파일(`**/*.{md,mdx,markdown,rst,adoc}`)도 내장 `documentation.md` 규칙으로 리뷰합니다. 문체가 아니라 CHANGELOG 항목과 문서에 적힌 플래그, 경로, 예제를 코드와 대조합니다. 기본값은 꺼짐입니다. |
 | `--background <text>` `-b` | — | 이번 작업의 배경 정보. |
 | `--preview` `-p` | `false` | 모델 호출 없이 파일과 제외 사유 표시. SARIF 불가. |
 | `--resume <session-id>` | — | 호환 세션 재개. `--preview`와 함께 사용 불가. |

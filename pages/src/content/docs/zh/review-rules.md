@@ -281,6 +281,7 @@ ocr review --rule ./.review-rules-only-for-this-pr.json
 | `.github/workflows/**/*.{yaml,yml}`             | `github_workflows.md`——GitHub Actions 工作流 YAML。                   |
 | `.github/**/*.{yaml,yml}`                       | `github_config.md`——其他 `.github` 配置 YAML。                        |
 | `**/*.{yaml,yml}`                               | `yaml.md`                                                             |
+| `**/*.{md,mdx,markdown,rst,adoc}`               | `documentation.md` — 文档，仅在被包含时（`--include-docs`）：对照代码检查其陈述。 |
 | `**/*.java`                                     | `java.md`                                                             |
 | `**/*.go`                                       | `go.md`——Go 源代码。                                                  |
 | `**/*.{ftl,ftlh,ftlx}`                          | `freemarker.md`——FreeMarker 模板（SSTI / XSS / null 处理）。          |
