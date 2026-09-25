@@ -102,7 +102,7 @@ LINE_RANGE: 10-12
 | `search_text` | string | 필수 | 공백만 입력할 수 없음. 일반 텍스트는 한 줄, UTF-8 최대 256바이트. |
 | `file_patterns` | string[] | 모든 파일 | Git pathspec |
 | `case_sensitive` | boolean | `false` | 대소문자를 구분합니다. |
-| `use_perl_regexp` | boolean | `false` | 일반 텍스트 대신 PCRE 사용. |
+| `use_perl_regexp` | boolean | `false` | 일반 텍스트 대신 PCRE 사용. 아니면 리터럴이라 `a|b`는 그 문자열 자체를 찾습니다. 이런 리터럴 검색이 아무것도 못 찾으면 `|`로 나눈 각 부분으로 다시 찾고 결과에 그렇게 표시합니다. |
 | `side` | string | `new` | [Review 전용](#comparison-sides). `new` 또는 `old`. |
 
 <details>

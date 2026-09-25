@@ -102,7 +102,7 @@ Search file contents with `git grep`. Results include up to 100 matching lines a
 | `search_text` | string | Required | Nonblank. Literal queries: one line, up to 256 UTF-8 bytes. |
 | `file_patterns` | string[] | All files | Git pathspec |
 | `case_sensitive` | boolean | `false` | Match case. |
-| `use_perl_regexp` | boolean | `false` | Use PCRE instead of literal text. |
+| `use_perl_regexp` | boolean | `false` | Use PCRE instead of literal text. Otherwise it is literal, so `a|b` searches for that exact text; when such a literal search finds nothing, the tool retries with each `|`-separated part and labels the result. |
 | `side` | string | `new` | [Review only](#comparison-sides): `new` or `old`. |
 
 <details>

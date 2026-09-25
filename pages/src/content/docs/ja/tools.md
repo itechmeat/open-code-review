@@ -102,7 +102,7 @@ LINE_RANGE: 10-12
 | `search_text` | string | 必須 | 空白のみは不可。リテラルは 1 行、UTF-8 で最大 256 バイト。 |
 | `file_patterns` | string[] | 全ファイル | Git pathspec |
 | `case_sensitive` | boolean | `false` | 大文字と小文字を区別する。 |
-| `use_perl_regexp` | boolean | `false` | リテラルの代わりに PCRE を使用。 |
+| `use_perl_regexp` | boolean | `false` | リテラルの代わりに PCRE を使用。それ以外はリテラルなので `a|b` はその文字列そのものを探します。このリテラル検索で何も見つからない場合は、`|` で区切った各部分で再検索し、結果にその旨を明記します。 |
 | `side` | string | `new` | [Review のみ](#comparison-sides)。`new` または `old`。 |
 
 <details>

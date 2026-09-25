@@ -102,7 +102,7 @@ LINE_RANGE: 10-12
 | `search_text` | string | Обязательный | Не пустая строка. Для обычного текста — одна строка до 256 байт в UTF-8. |
 | `file_patterns` | string[] | Все файлы | Git pathspec |
 | `case_sensitive` | boolean | `false` | Учитывать регистр. |
-| `use_perl_regexp` | boolean | `false` | Включить регулярные выражения PCRE. |
+| `use_perl_regexp` | boolean | `false` | Включить регулярные выражения PCRE. Иначе поиск буквальный, и `a|b` ищет именно этот текст; если такой буквальный поиск ничего не нашёл, инструмент повторяет его по частям, разделённым `|`, и помечает это в результате. |
 | `side` | string | `new` | [Только Review](#comparison-sides): `new` или `old`. |
 
 <details>

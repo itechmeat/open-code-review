@@ -102,7 +102,7 @@ LINE_RANGE: 10-12
 | `search_text` | string | 必填 | 不能为空白。字面量限单行、最多 256 个 UTF-8 字节。 |
 | `file_patterns` | string[] | 全部文件 | Git pathspec |
 | `case_sensitive` | boolean | `false` | 区分大小写。 |
-| `use_perl_regexp` | boolean | `false` | 启用 PCRE 正则表达式。 |
+| `use_perl_regexp` | boolean | `false` | 启用 PCRE 正则表达式。否则按字面匹配，`a|b` 搜索的就是这段文本；这样的字面搜索无结果时，工具会改用 `|` 分隔的各部分重试，并在结果中注明。 |
 | `side` | string | `new` | [仅限 Review](#comparison-sides)，可选 `new` 或 `old`。 |
 
 <details>
