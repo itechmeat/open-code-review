@@ -80,7 +80,7 @@ Report files excluded with `snapshot_size_limit` as not captured, not missing or
 - Always use `--audience agent` to suppress progress UI and emit only the final summary
 - **Prevent output truncation**: For large reviews or restricted tool environments, pass `--output /tmp/ocr_out.txt` and inspect the file in full via a file reading tool instead of piping stdout through `tail` or `head`, which drops earlier review comments.
 
-**On failure:** If `ocr review` exits non-zero (e.g. an LLM connection error), do not retry blindly — consult the Troubleshooting section below for the matching fix before re-running.
+**On failure:** If `ocr review` exits `1` (e.g. an LLM connection error), do not retry blindly — consult the Troubleshooting section below for the matching fix before re-running. Exit `3` means a partial review: the printed findings are valid, but some files failed (often provider rate limits); report the findings and review the rest with `ocr review --resume <id>` and the same target.
 
 ### Step 3: Verify and Report
 
@@ -192,11 +192,11 @@ Beyond the common flags above, `ocr review` exposes a few groups of controls. Ru
 - **Don't pass `--audience human`** — it streams progress UI that pollutes output. Always use `--audience agent`.
 - **Comment language follows config** — the `language` config controls review comment language, defaults to `English`, and accepts any language name (for example `English` or `中文`).
 - **Avoid output truncation** — Large review runs produce verbose output. Never pipe command output to `tail` or `head` as it drops review comments from earlier sections. Use `--output <path>` and read it in full.
-- **Resume an interrupted review** — use `ocr review --resume <id>` without `--analysis`. Keep the original revision flags for a commit or range; omit them for a workspace. A workspace resume requires the same base and selected changes. Resume captures a new snapshot and verifies the parent input before reusing checkpoints, including for older live sessions. It does not rerun Analysis or fall back to live reads. Find the session ID with `ocr session list`.
+- **Resume an interrupted review** — use `ocr review --resume <id>` without `--analysis`. Keep the original revision flags for a commit or range; omit them for a workspace. A workspace resume requires the same base and selected changes. Resume captures a new snapshot and verifies the parent input before reusing checkpoints, including for older live sessions. It does not rerun Analysis or fall back to live reads. Find the session ID on stderr after a failed or partial run, or with `ocr session list`.
 
 ## Validation
 
-Check the exit code, output, and stderr for failures or coverage gaps. The exit code reflects Review, not Analysis: use the separate outcomes in Step 3 for combined runs.
+Check the exit code, output, and stderr for failures or coverage gaps. The exit code reflects Review, not Analysis: use the separate outcomes in Step 3 for combined runs. Exit code 3 means a partial review: the printed findings are valid (see **On failure** above).
 
 ## Troubleshooting
 
