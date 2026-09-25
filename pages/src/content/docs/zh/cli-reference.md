@@ -39,6 +39,7 @@ title: CLI 参考
 | `--effort <level>` | 配置或 `medium` | `low`、`medium`、`high` 分别最多运行 1、2、3 轮。 |
 | `--plan` | `false` | 按需生成审查计划。 |
 | `--no-filter` | `false` | 跳过每个子任务的评论过滤，保留全部意见。 |
+| `--allow-partial` | `false` | 评审已输出结果但部分选中文件失败时，以 `0` 而不是 `3` 退出。适用于部分评审不应让调用方失败的场景。 |
 | `--analysis` | 关闭 | [行为变化与影响报告](../review/#analysis) (`text`, `json`) |
 | `--analysis-max-tokens-budget <n>` | `0`（无限制） | 单独限制分析的 Token 总用量，实际用量可能略高。 |
 
@@ -138,7 +139,8 @@ ocr review --format json --audience agent -o review.json
 | 码 | 含义 |
 | --- | --- |
 | `0` | 已完成（可能有问题）、已跳过，或仅因预算限制而部分完成。 |
-| `1` | 完全失败，或因超时、供应商或配置错误而未完成。仍可能输出部分结果。 |
+| `1` | 致命错误——参数错误、无法解析 LLM 端点、所有 per-file 子 agent 失败等。错误文本打印到 stderr。 |
+| `3` | 部分评审——结果（发现、`session_id`、覆盖率）已输出，但部分选中文件失败（如 provider 限流或超时）。stderr 给出会话 ID；用 `ocr review --resume <session-id>` 加相同的 `--from`/`--to`/`--commit` 评审失败的文件。仅因 `--max-tokens-budget` 跳过的文件不计入，`--allow-partial` 会改为 `0`。 |
 
 CI 要求完整审查时，检查 `status` 为 `complete`，且 `tool_calls.failure_by_tool.code_comment` 为零或不存在。是否拦截还需看问题严重程度。Analysis 失败不改变审查退出码。
 

@@ -70,6 +70,16 @@ The model ran out of tool rounds. Look for repeated errors in the session before
 
 A timeout or provider error can leave part of the change unchecked. Read the warnings and `manifest.coverage.failed` before retrying. [Exit codes](../cli-reference/#exit-codes)
 
+OCR isolates per-group failures so one bad group doesn't kill a 20-file
+review: the other groups' findings are still published. Because the
+review is incomplete, the run then exits `3` rather than `0`, and stderr
+prints the session to resume: `ocr review --resume <session-id>` with the
+same `--from`/`--to`/`--commit` reviews only the failed files. A
+fully-failed run (zero successful sub-agents) exits `1`. Files skipped
+only by `--max-tokens-budget` keep the exit at `0`, and `--allow-partial`
+restores `0` for any partial run. Check `manifest.coverage.failed` in JSON
+mode or stderr in text mode to see which groups failed.
+
 ## Output & integration
 
 ### `--audience agent` still has progress lines

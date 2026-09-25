@@ -70,6 +70,13 @@ ocr rules check src/api/user.go
 
 超时或供应商错误可能导致部分变更未审查。先看警告和 `manifest.coverage.failed`，确认遗漏范围后再重试。 [退出码](../cli-reference/#exit-codes)
 
+OCR 隔离 per-file 失败，使一个有问题的文件不会拖垮 20 文件的评审：其他文件的发现照常
+输出。由于评审不完整，运行以 `3` 而不是 `0` 退出，并在 stderr 打印可续跑的会话：用
+`ocr review --resume <session-id>` 加相同的 `--from`/`--to`/`--commit` 只评审失败的文件。
+完全失败（零成功子 agent）以 `1` 退出。仅因 `--max-tokens-budget` 跳过的文件仍以 `0`
+退出，`--allow-partial` 可让任何部分评审恢复为 `0`。查看 JSON 模式的
+`manifest.coverage.failed` 或文本模式的 stderr，看哪些文件失败了。
+
 ## 输出与集成
 
 ### 为什么 `--audience agent` 仍有终端输出？

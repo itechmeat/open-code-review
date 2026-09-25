@@ -70,6 +70,15 @@ ocr rules check src/api/user.go
 
 시간 초과나 공급자 오류로 일부 변경이 누락될 수 있습니다. 재시도 전에 경고와 `manifest.coverage.failed`를 확인하세요. [종료 코드](../cli-reference/#exit-codes)
 
+OCR은 그룹별 실패를 격리해 그룹 하나가 잘못됐다고 파일 20개짜리 리뷰가 통째로
+죽지 않게 합니다. 나머지 그룹의 지적은 그대로 출력됩니다. 다만 리뷰가 완전하지
+않으므로 실행은 `0` 대신 `3`으로 끝나고, stderr에 이어서 돌릴 세션을 출력합니다.
+`ocr review --resume <session-id>`에 같은 `--from`/`--to`/`--commit`을 붙이면 실패한
+파일만 리뷰합니다. 완전히 실패한 실행(성공한 서브 Agent가 0개)은 `1`입니다.
+`--max-tokens-budget` 때문에만 건너뛴 파일은 `0`을 유지하고, `--allow-partial`을 주면
+어떤 부분 리뷰도 `0`으로 끝납니다. 어느 그룹이 실패했는지는 JSON 모드의
+`manifest.coverage.failed`나 텍스트 모드의 stderr에서 확인하세요.
+
 ## 출력과 연동 {#output-integration}
 
 ### `--audience agent`인데도 진행 상황이 찍힙니다 {#audience-agent-still-has-progress-lines}

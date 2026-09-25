@@ -39,6 +39,7 @@ Without a revision, OCR reviews a snapshot of staged, unstaged and non-ignored u
 | `--effort <level>` | `medium` | Up to 1, 2 or 3 rounds: `low`, `medium`, `high`. |
 | `--plan` | `false` | Allow review planning for this run. OCR may skip planning for groups that do not need it. |
 | `--no-filter` | `false` | Skip comment filtering for each subtask. |
+| `--allow-partial` | `false` | Exit `0` instead of `3` when the review published results but some selected files failed. Use it where a partial review must not fail the caller. |
 | `--analysis` | off | [Behavior and impact report](../review/#analysis) (`text`, `json`) |
 | `--analysis-max-tokens-budget <n>` | `0` (unlimited) | Separate soft token limit for Analysis. |
 
@@ -138,7 +139,8 @@ The final report is one JSON object. An empty `comments` array is not proof of c
 | Code | Meaning |
 | --- | --- |
 | `0` | Completed (even with findings), skipped, or partial solely due to the token budget. |
-| `1` | Failed, or incomplete due to a timeout, provider or configuration error. Partial results may still be available. |
+| `1` | Fatal error — bad flags, can't resolve LLM endpoint, all per-group sub-agents failed, etc. The error text is printed to stderr. |
+| `3` | Partial review — results (findings, `session_id`, coverage) were published, but some selected files failed, e.g. on provider rate limits or timeouts. stderr names the session; review the failed files with `ocr review --resume <session-id>` and the same `--from`/`--to`/`--commit`. Files skipped only by `--max-tokens-budget` do not count, and `--allow-partial` turns this into `0`. |
 
 For strict CI, require `status: complete` and `tool_calls.failure_by_tool.code_comment` equal to zero or absent. Check finding severity separately. Analysis failures do not change the review exit code.
 

@@ -39,6 +39,7 @@ title: CLI 레퍼런스
 | `--effort <level>` | `medium` | `low`, `medium`, `high` 순으로 최대 1, 2, 3회. |
 | `--plan` | `false` | 이번 리뷰에서 필요한 그룹에만 계획 수립을 허용합니다. |
 | `--no-filter` | `false` | 서브태스크별 댓글 필터링 생략. |
+| `--allow-partial` | `false` | 결과는 출력됐지만 선택된 파일 일부가 실패했을 때 `3` 대신 `0`으로 끝냅니다. 부분 리뷰로 호출 쪽을 실패시키면 안 될 때 씁니다. |
 | `--analysis` | 꺼짐 | [동작 및 영향 보고서](../review/#analysis) (`text`, `json`) |
 | `--analysis-max-tokens-budget <n>` | `0`(무제한) | 분석 전용 소프트 토큰 한도. |
 
@@ -138,7 +139,8 @@ ocr review --format json --audience agent -o review.json
 | 코드 | 뜻 |
 | --- | --- |
 | `0` | 결과 유무와 무관하게 완료, 건너뜀 또는 예산으로 인한 부분 완료. |
-| `1` | 실패 또는 시간 초과, 공급자, 설정 오류로 미완료. 일부 결과가 있을 수 있음. |
+| `1` | 치명적 오류입니다. 잘못된 플래그, LLM 엔드포인트 해석 실패, 그룹별 서브 Agent 전멸 등이며 오류 내용은 stderr에 출력됩니다. |
+| `3` | 부분 리뷰입니다. 결과(지적, `session_id`, 커버리지)는 출력됐지만 선택된 파일 일부가 실패했습니다(프로바이더 요청 한도, 타임아웃 등). stderr에 세션이 표시되며, 실패한 파일은 `ocr review --resume <session-id>`에 같은 `--from`/`--to`/`--commit`을 붙여 리뷰하세요. `--max-tokens-budget` 때문에만 건너뛴 파일은 세지 않고, `--allow-partial`을 주면 `0`이 됩니다. |
 
 엄격한 CI에서는 `status`가 `complete`이고 `tool_calls.failure_by_tool.code_comment`가 0이거나 없는지 확인하세요. 심각도는 별도로 확인하세요. 분석 실패는 리뷰 종료 코드에 영향을 주지 않습니다.
 

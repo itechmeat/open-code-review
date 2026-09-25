@@ -70,6 +70,15 @@ ocr rules check src/api/user.go
 
 タイムアウトやプロバイダーのエラーで未確認の変更が残ることがあります。再試行前に警告と `manifest.coverage.failed` を確認します。 [終了コード](../cli-reference/#exit-codes)
 
+OCR はファイルごとの失敗を隔離し、1 つの問題のあるファイルが 20 ファイルのレビュー全体を
+巻き込まないようにします。ほかのファイルの指摘はそのまま出力されます。ただしレビューは
+不完全なので、実行は `0` ではなく `3` で終了し、stderr に再開用のセッションを出力します。
+`ocr review --resume <session-id>` に同じ `--from`/`--to`/`--commit` を付けると、失敗した
+ファイルだけをレビューします。完全に失敗した場合（成功したサブエージェントがゼロ）は `1` です。
+`--max-tokens-budget` だけでスキップされたファイルでは `0` のままで、`--allow-partial` を
+付けると部分的なレビューでも `0` になります。どのファイルが失敗したかは、JSON モードの
+`manifest.coverage.failed` またはテキストモードの stderr を確認してください。
+
 ## 出力と統合
 
 ### `--audience agent` でも進捗行が出る
