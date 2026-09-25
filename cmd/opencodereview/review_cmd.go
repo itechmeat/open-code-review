@@ -39,6 +39,8 @@ type reviewOptions struct {
 	resume                  string
 	liveWorkspaceParent     bool
 	excludes                string
+	includes                string
+	includeDocs             bool
 	outputFormat            string
 	audience                string
 	outputPath              string
@@ -155,6 +157,7 @@ func executeReviewContext(ctx context.Context, opts reviewOptions) (retErr error
 	}
 	cc.Template.MaxToolRequestTimes = resolveReviewMaxTools(cc.Template.MaxToolRequestTimes, opts.maxTools)
 	applyCLIExcludes(cc, splitPaths(opts.excludes))
+	applyCLIIncludes(cc, splitPaths(opts.includes), opts.includeDocs)
 
 	// Reject option injection before the first Git invocation.
 	if err := validateReviewRefs(cc.RepoDir, opts); err != nil {
