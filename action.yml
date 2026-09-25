@@ -1118,8 +1118,11 @@ runs:
             appSlug: process.env.OCR_CHECKPOINT_APP_SLUG || '',
           });
 
+    # Exit 3 means the review published partial results (some files failed).
+    # They are still posted, and the job keeps passing as it did before exit 3
+    # existed; the posted summary reports the failed files.
     - name: Fail job on OCR error
-      if: ${{ !cancelled() && steps.review.outputs.exit_code != '' && steps.review.outputs.exit_code != '0' }}
+      if: ${{ !cancelled() && steps.review.outputs.exit_code != '' && steps.review.outputs.exit_code != '0' && steps.review.outputs.exit_code != '3' }}
       env:
         OCR_EXIT_CODE: ${{ steps.review.outputs.exit_code }}
       shell: bash
