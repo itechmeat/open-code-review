@@ -2059,8 +2059,10 @@ function testPublishBeforePropagatingReviewExit() {
   const fail = stepNamed("Fail job on OCR error");
   assert.ok(review.index < post.index && post.index < fail.index);
   assert.strictEqual(post.condition, "if: ${{ !cancelled() && steps.review.outputs.exit_code != '' }}");
+  // The fork treats exit 3 (partial results published) as publishable: the job
+  // keeps passing, so the fail step skips it too.
   assert.strictEqual(fail.condition,
-    "if: ${{ !cancelled() && steps.review.outputs.exit_code != '' && steps.review.outputs.exit_code != '0' }}");
+    "if: ${{ !cancelled() && steps.review.outputs.exit_code != '' && steps.review.outputs.exit_code != '0' && steps.review.outputs.exit_code != '3' }}");
   assert.strictEqual(post.env.OCR_REPORT_DIR, "${{ steps.review.outputs.report_dir }}");
   assert.match(post.script, /resultPath: path.join\(process.env.OCR_REPORT_DIR, 'ocr-result.json'\)/);
 
