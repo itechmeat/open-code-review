@@ -87,7 +87,7 @@ ocr scan --path src,lib --preview
 
 | 参数 | 默认 | 说明 |
 | --- | --- | --- |
-| `--provider <name>` | — | 临时选择已配置的内置或自定义供应商。 |
+| `--provider <name>` | — | 为本次运行选择 provider。支持 `providers` 和 `custom_providers` 中的名称，也支持无需条目的内置预设（见[单次运行的 LLM 选择](#per-run-llm-selection)）。 |
 | `--model <name>` | — | 仅本次使用指定模型。 |
 | `--concurrency <n>` | `8` | 同时运行的子任务数上限。 |
 | `--max-git-procs <n>` | `16` | 并行 Git 进程上限，审查与分析共用。 |
@@ -97,6 +97,23 @@ ocr scan --path src,lib --preview
 | `--max-tokens-budget <n>` | `0`（无限制） | 输入和输出的总预算，可能略超或只返回部分结果。 |
 
 [高级配置](../advanced-configuration/)
+
+```bash
+ocr review --from main --to HEAD                   # 内置默认：claude-code、opus
+ocr review --provider claude-code --model sonnet   # 无需 providers.claude-code 条目
+ocr review --provider z-ai-coding --model <id>     # 仅本次运行使用另一个 provider
+ocr config set provider z-ai-coding                # 持久的默认值
+```
+
+`claude-code` provider 读取两个环境变量：
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `OCR_CLAUDE_CODE_BIN` | `PATH` 上的 `claude` | Claude Code 可执行文件的路径。 |
+| `OCR_CLAUDE_CODE_EFFORT` | `low` | 传给 `claude` 的推理强度：`low`、`medium`、`high`、`xhigh`、`max` 或 `auto`。 |
+
+该 provider、其模型以及它如何让 API 凭据远离 `claude` 进程，见
+[配置](../configuration/#claude-code-subscription)。
 
 ### 恢复中断的审查 {#resuming-interrupted-reviews}
 
@@ -143,6 +160,10 @@ ocr review --format json --audience agent -o review.json
 | `0` | 已完成（可能有问题）、已跳过，或仅因预算限制而部分完成。 |
 | `1` | 致命错误——参数错误、无法解析 LLM 端点、所有 per-file 子 agent 失败等。错误文本打印到 stderr。 |
 | `3` | 部分评审——结果（发现、`session_id`、覆盖率）已输出，但部分选中文件失败（如 provider 限流或超时）。stderr 给出会话 ID；用 `ocr review --resume <session-id>` 加相同的 `--from`/`--to`/`--commit` 评审失败的文件。仅因 `--max-tokens-budget` 跳过的文件不计入，`--allow-partial` 会改为 `0`。 |
+
+当 provider 在整个运行中停止服务（例如 `claude-code` 的订阅用量上限）时，OCR 不再分发
+后续分组，保留已经得到的结果，并在续跑提示之前打印 `[ocr] Run stopped early: <reason>`。
+随后运行以 `3` 退出；若没有任何文件完成评审，则以 `1` 退出。
 
 CI 要求完整审查时，检查 `status` 为 `complete`，且 `tool_calls.failure_by_tool.code_comment` 为零或不存在。是否拦截还需看问题严重程度。Analysis 失败不改变审查退出码。
 
@@ -268,9 +289,18 @@ ocr auth logout [--account <id>]
 
 | 命令 | 作用 |
 | --- | --- |
-| `ocr llm test` | 发送测试请求，验证模型连接。 |
+| `ocr llm test [--provider <name>] [--model <name>]` | 发送测试请求，验证模型连接。 |
 | `ocr llm providers [--json]` | 列出内置模型供应商。 |
 | `ocr llm models` | 列出当前 ChatGPT 账户可用的模型。 |
+
+| 参数 | 说明 |
+|---|---|
+| `--provider <name>` | 测试该 provider 而不是默认的 provider。无需条目的内置预设（见[单次运行的 LLM 选择](#per-run-llm-selection)）不需要条目即可使用。 |
+| `--model <name>` | 为本次测试覆盖模型。 |
+
+对于 `claude-code`，`URL:` 行会换成 `CLI:`，显示解析出的 `claude` 可执行文件；
+当 provider 来自内置默认值时，`Source:` 显示 `claude CLI on PATH`。对于 `bedrock`，
+该行会换成 `Region:` 和 `Profile:`。
 
 ## `ocr delegate` {#ocr-delegate}
 

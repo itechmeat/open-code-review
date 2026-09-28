@@ -87,7 +87,7 @@ ocr scan --path src,lib --preview
 
 | 引数 | デフォルト | 説明 |
 | --- | --- | --- |
-| `--provider <name>` | — | 今回の実行で設定済み provider を選択します。`providers` と `custom_providers` の両方の名前を使用できます。 |
+| `--provider <name>` | — | 今回の実行で使う provider を選択します。`providers` と `custom_providers` の両方の名前に加え、エントリ不要の組み込みプリセット（[実行単位の LLM 選択](#per-run-llm-selection)を参照）も使用できます。 |
 | `--model <name>` | — | 今回のみモデルを指定。 |
 | `--concurrency <n>` | `8` | 並行してレビューするサブタスクの最大数。 |
 | `--max-git-procs <n>` | `16` | レビューと分析で共有する Git 同時実行数。 |
@@ -97,6 +97,23 @@ ocr scan --path src,lib --preview
 | `--max-tokens-budget <n>` | `0`（無制限） | 入出力の合計目安。結果が一部のみになる場合あり。 |
 
 [詳細設定](../advanced-configuration/)
+
+```bash
+ocr review --from main --to HEAD                   # 組み込みのデフォルト: claude-code、opus
+ocr review --provider claude-code --model sonnet   # providers.claude-code エントリは不要
+ocr review --provider z-ai-coding --model <id>     # 今回の実行だけ別の provider
+ocr config set provider z-ai-coding                # 永続的なデフォルト
+```
+
+`claude-code` provider は 2 つの環境変数を読み取ります:
+
+| 変数 | デフォルト | 説明 |
+|---|---|---|
+| `OCR_CLAUDE_CODE_BIN` | `PATH` 上の `claude` | Claude Code 実行ファイルのパス。 |
+| `OCR_CLAUDE_CODE_EFFORT` | `low` | `claude` に渡す推論の労力: `low`、`medium`、`high`、`xhigh`、`max`、または `auto`。 |
+
+この provider、そのモデル、API の認証情報を `claude` プロセスから遠ざける仕組みについては
+[設定](../configuration/#claude-code-subscription)を参照してください。
 
 ### 中断したレビューの再開 {#resuming-interrupted-reviews}
 
@@ -143,6 +160,11 @@ ocr review --format json --audience agent -o review.json
 | `0` | 指摘の有無を問わず完了、スキップ、または予算のみが原因の一部完了。 |
 | `1` | 致命的エラー。引数の誤り、LLM エンドポイントを解決できない、すべてのファイルごとのサブエージェントが失敗した、などです。エラーテキストは stderr に出力されます。 |
 | `3` | 部分的なレビュー。結果（指摘、`session_id`、カバレッジ）は出力されましたが、一部の対象ファイルが失敗しました（プロバイダーのレート制限やタイムアウトなど）。stderr にセッションが示されます。失敗したファイルは `ocr review --resume <session-id>` と同じ `--from`/`--to`/`--commit` でレビューしてください。`--max-tokens-budget` だけでスキップされたファイルは数えず、`--allow-partial` を付けると `0` になります。 |
+
+provider が実行全体でリクエストに応じなくなった場合（`claude-code` のサブスクリプション
+使用量上限など）、OCR は以降のグループをディスパッチせず、すでに得られた結果を保持し、
+再開のヒントの前に `[ocr] Run stopped early: <reason>` を出力します。その後 `3` で終了し、
+1 つもファイルがレビューされていなければ `1` で終了します。
 
 厳密な CI では `status` が `complete` で `tool_calls.failure_by_tool.code_comment` が 0 か未設定であることを確認します。重要度は別途確認してください。分析の失敗は終了コードに影響しません。
 
@@ -268,9 +290,16 @@ ocr auth logout [--account <id>]
 
 | コマンド | 役割 |
 | --- | --- |
-| `ocr llm test` | 短い chat リクエストを送信し、設定されたエンドポイントを検証します。 |
+| `ocr llm test [--provider <name>] [--model <name>]` | 短い chat リクエストを送信し、設定されたエンドポイントを検証します。 |
 | `ocr llm providers [--json]` | 組み込みの LLM プロバイダーをすべて一覧表示します。 |
 | `ocr llm models` | 現在の ChatGPT アカウントのモデル一覧。 |
+
+| フラグ | 説明 |
+|---|---|
+| `--provider <name>` | デフォルトの代わりにこの provider をテストします。エントリ不要の組み込みプリセット（[実行単位の LLM 選択](#per-run-llm-selection)を参照）はエントリなしで使えます。 |
+| `--model <name>` | このテストのモデルを上書きします。 |
+
+`claude-code` では `URL:` 行が `CLI:` に置き換わり、解決された `claude` 実行ファイルを表示します。provider が組み込みのデフォルトから選ばれた場合、`Source:` は `claude CLI on PATH` です。`bedrock` では `Region:` と `Profile:` に置き換わります。
 
 ## `ocr delegate` {#ocr-delegate}
 

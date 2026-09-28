@@ -87,7 +87,7 @@ ocr scan --path src,lib --preview
 
 | 플래그 | 기본값 | 설명 |
 | --- | --- | --- |
-| `--provider <name>` | — | 이 실행에 쓸 프로바이더를 고릅니다. `providers`와 `custom_providers` 양쪽의 이름을 모두 받습니다. |
+| `--provider <name>` | — | 이 실행에 쓸 프로바이더를 고릅니다. `providers`와 `custom_providers` 양쪽의 이름을 모두 받고, 항목이 필요 없는 내장 프리셋([실행 단위 LLM 선택](#per-run-llm-selection) 참고)도 받습니다. |
 | `--model <name>` | — | 이번 실행에만 모델 지정. |
 | `--concurrency <n>` | `8` | 병렬로 리뷰할 서브태스크의 최대 개수. |
 | `--max-git-procs <n>` | `16` | 리뷰와 분석의 동시 Git 프로세스 한도. |
@@ -97,6 +97,23 @@ ocr scan --path src,lib --preview
 | `--max-tokens-budget <n>` | `0`(무제한) | 총 입출력 소프트 한도. 일부 결과만 반환될 수 있음. |
 
 [고급 설정](../advanced-configuration/)
+
+```bash
+ocr review --from main --to HEAD                   # 내장 기본값: claude-code, opus
+ocr review --provider claude-code --model sonnet   # providers.claude-code 항목 불필요
+ocr review --provider z-ai-coding --model <id>     # 이번 실행만 다른 프로바이더
+ocr config set provider z-ai-coding                # 영구 기본값
+```
+
+`claude-code` 프로바이더는 환경 변수 두 개를 읽습니다:
+
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `OCR_CLAUDE_CODE_BIN` | `PATH`의 `claude` | Claude Code 실행 파일 경로. |
+| `OCR_CLAUDE_CODE_EFFORT` | `low` | `claude`에 전달하는 추론 강도: `low`, `medium`, `high`, `xhigh`, `max`, `auto`. |
+
+이 프로바이더와 모델, 그리고 API 자격 증명을 `claude` 프로세스에서 떼어 두는 방식은
+[설정](../configuration/#claude-code-subscription)을 참고하세요.
 
 ### 중단된 리뷰 이어서 하기 {#resuming-interrupted-reviews}
 
@@ -143,6 +160,11 @@ ocr review --format json --audience agent -o review.json
 | `0` | 결과 유무와 무관하게 완료, 건너뜀 또는 예산으로 인한 부분 완료. |
 | `1` | 치명적 오류입니다. 잘못된 플래그, LLM 엔드포인트 해석 실패, 그룹별 서브 Agent 전멸 등이며 오류 내용은 stderr에 출력됩니다. |
 | `3` | 부분 리뷰입니다. 결과(지적, `session_id`, 커버리지)는 출력됐지만 선택된 파일 일부가 실패했습니다(프로바이더 요청 한도, 타임아웃 등). stderr에 세션이 표시되며, 실패한 파일은 `ocr review --resume <session-id>`에 같은 `--from`/`--to`/`--commit`을 붙여 리뷰하세요. `--max-tokens-budget` 때문에만 건너뛴 파일은 세지 않고, `--allow-partial`을 주면 `0`이 됩니다. |
+
+프로바이더가 실행 전체에 대해 요청 처리를 멈추면(예: `claude-code` 구독 사용량 한도)
+OCR은 이후 그룹을 디스패치하지 않고, 이미 나온 결과를 유지하며, 재개 안내 앞에
+`[ocr] Run stopped early: <reason>`을 출력합니다. 이후 실행은 `3`으로 끝나고, 리뷰된
+파일이 하나도 없으면 `1`로 끝납니다.
 
 엄격한 CI에서는 `status`가 `complete`이고 `tool_calls.failure_by_tool.code_comment`가 0이거나 없는지 확인하세요. 심각도는 별도로 확인하세요. 분석 실패는 리뷰 종료 코드에 영향을 주지 않습니다.
 
@@ -268,9 +290,16 @@ ocr auth logout [--account <id>]
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `ocr llm test` | 설정된 엔드포인트를 확인하려고 작은 채팅 요청을 보냅니다. |
+| `ocr llm test [--provider <name>] [--model <name>]` | 설정된 엔드포인트를 확인하려고 작은 채팅 요청을 보냅니다. |
 | `ocr llm providers [--json]` | 내장 LLM 프로바이더를 모두 나열합니다. |
 | `ocr llm models` | 현재 ChatGPT 계정의 모델 목록. |
+
+| 플래그 | 설명 |
+|---|---|
+| `--provider <name>` | 기본 프로바이더 대신 이 프로바이더를 테스트합니다. 항목이 필요 없는 내장 프리셋([실행 단위 LLM 선택](#per-run-llm-selection) 참고)은 항목 없이 쓸 수 있습니다. |
+| `--model <name>` | 이 테스트의 모델을 덮어씁니다. |
+
+`claude-code`에서는 `URL:` 줄이 `CLI:`로 바뀌어 해석된 `claude` 실행 파일을 보여 주고, 프로바이더가 내장 기본값에서 왔다면 `Source:`는 `claude CLI on PATH`입니다. `bedrock`에서는 `Region:`과 `Profile:`로 바뀝니다.
 
 ## `ocr delegate` {#ocr-delegate}
 
