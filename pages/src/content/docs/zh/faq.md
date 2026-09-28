@@ -8,6 +8,10 @@ title: 常见问题
 
 在终端运行 `ocr config provider`。如果想复用编程 Agent 的模型，请改用委托模式。 [模型配置](../configuration/) · [委托模式](../integrations/delegate/)
 
+错误信息的最后一行指向解析链中的最后一个来源：安装 Claude Code 并登录（`claude`，然后 `/login`），
+或在它不在 `PATH` 上时设置 `OCR_CLAUDE_CODE_BIN`，OCR 就会回退到
+[`claude-code` provider](../configuration/#claude-code-subscription)。
+
 ### `ocr llm test` 显示错误的来源
 
 先看 `Source`。已保存的供应商优先于环境变量中的端点。临时切换可用 `--provider`。 [高级配置](../advanced-configuration/#configuration-file)

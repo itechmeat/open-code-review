@@ -87,7 +87,7 @@ ocr scan --path src,lib --preview
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--provider <name>` | — | Select a configured provider for this run. Names under both `providers` and `custom_providers` are accepted. |
+| `--provider <name>` | — | Select a provider for this run. Names under both `providers` and `custom_providers` are accepted, and so is a built-in preset that needs no entry (see [Per-run LLM selection](#per-run-llm-selection)). |
 | `--model <name>` | — | Override the model for this run. |
 | `--concurrency <n>` | `8` | Maximum number of subtasks reviewed in parallel. |
 | `--max-git-procs <n>` | `16` | Concurrent Git processes across Review and Analysis. |
@@ -97,6 +97,24 @@ ocr scan --path src,lib --preview
 | `--max-tokens-budget <n>` | `0` (unlimited) | Soft limit on total input and output. Results may be partial. |
 
 [Advanced Configuration](../advanced-configuration/)
+
+```bash
+ocr review --from main --to HEAD                   # built-in default: claude-code, opus
+ocr review --provider claude-code --model sonnet   # no providers.claude-code entry needed
+ocr review --provider z-ai-coding --model <id>     # another provider for this run only
+ocr config set provider z-ai-coding                # persistent default
+```
+
+The `claude-code` provider reads two environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `OCR_CLAUDE_CODE_BIN` | `claude` on `PATH` | Path of the Claude Code executable. |
+| `OCR_CLAUDE_CODE_EFFORT` | `low` | Reasoning effort passed to `claude`: `low`, `medium`, `high`, `xhigh`, `max`, or `auto`. |
+
+See [Configuration](../configuration/#claude-code-subscription) for the
+provider, its models and how it keeps API credentials out of the `claude`
+process.
 
 ### Resuming interrupted reviews {#resuming-interrupted-reviews}
 
@@ -143,6 +161,12 @@ The final report is one JSON object. An empty `comments` array is not proof of c
 | `0` | Completed (even with findings), skipped, or partial solely due to the token budget. |
 | `1` | Fatal error — bad flags, can't resolve LLM endpoint, all per-group sub-agents failed, etc. The error text is printed to stderr. |
 | `3` | Partial review — results (findings, `session_id`, coverage) were published, but some selected files failed, e.g. on provider rate limits or timeouts. stderr names the session; review the failed files with `ocr review --resume <session-id>` and the same `--from`/`--to`/`--commit`. Files skipped only by `--max-tokens-budget` do not count, and `--allow-partial` turns this into `0`. |
+
+When the provider stops serving requests for the whole run, such as a
+`claude-code` subscription usage limit, OCR dispatches no further groups, keeps
+the results already produced and prints `[ocr] Run stopped early: <reason>`
+before the resume hint. The run then exits `3`, or `1` when no file was
+reviewed.
 
 For strict CI, require `status: complete` and `tool_calls.failure_by_tool.code_comment` equal to zero or absent. Check finding severity separately. Analysis failures do not change the review exit code.
 
@@ -268,9 +292,19 @@ Default: `--provider chatgpt`. `--no-browser` prints a local URL. `--enable-plan
 
 | Command | What it does |
 | --- | --- |
-| `ocr llm test` | Send a small chat request to verify the configured endpoint. |
+| `ocr llm test [--provider <name>] [--model <name>]` | Send a small chat request to verify the configured endpoint. |
 | `ocr llm providers [--json]` | List all built-in LLM providers. |
 | `ocr llm models` | List models for the active ChatGPT account. |
+
+| Flag | Description |
+|---|---|
+| `--provider <name>` | Test this provider instead of the default. A built-in preset that needs no entry (see [Per-run LLM selection](#per-run-llm-selection)) works without one. |
+| `--model <name>` | Override the model for this test. |
+
+For `claude-code` the `URL:` line is replaced by `CLI:` with the resolved
+`claude` executable, and `Source:` reads `claude CLI on PATH` when the provider
+came from the built-in default. For `bedrock` it is replaced by `Region:` and
+`Profile:`.
 
 ## `ocr delegate` {#ocr-delegate}
 

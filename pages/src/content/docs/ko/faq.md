@@ -8,6 +8,10 @@ title: FAQ
 
 터미널에서 `ocr config provider`를 실행하세요. 에이전트의 모델을 사용하려면 위임 모드를 선택하세요. [모델 설정](../configuration/) · [위임 모드](../integrations/delegate/)
 
+오류의 마지막 줄은 해석 체인의 마지막 소스를 가리킵니다. Claude Code를 설치하고 로그인하거나(`claude` 실행 후
+`/login`), `PATH` 밖에 설치했다면 `OCR_CLAUDE_CODE_BIN`을 설정하면 OCR이
+[`claude-code` 프로바이더](../configuration/#claude-code-subscription)로 대체합니다.
+
 ### `ocr llm test`가 엉뚱한 출처를 가리킬 때 {#ocr-llm-test-shows-the-wrong-source}
 
 `Source`를 확인하세요. 저장된 공급자가 엔드포인트 환경 변수보다 우선합니다. 일회성 변경은 `--provider`를 쓰세요. [고급 설정](../advanced-configuration/#configuration-file)

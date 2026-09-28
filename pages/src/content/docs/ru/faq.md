@@ -8,6 +8,11 @@ title: Часто задаваемые вопросы
 
 Выполните `ocr config provider` в терминале. Для модели вашего агента выберите делегирование. [Настройка модели](../configuration/) · [Режим делегирования](../integrations/delegate/)
 
+Последняя строка ошибки указывает на последний источник цепочки: установите Claude Code и
+войдите (`claude`, затем `/login`) или задайте `OCR_CLAUDE_CODE_BIN`, если он
+установлен вне `PATH`, и OCR переключится на
+[провайдер `claude-code`](../configuration/#claude-code-subscription).
+
 ### `ocr llm test` показывает неверный источник {#ocr-llm-test-shows-the-wrong-source}
 
 Проверьте `Source`. Сохранённый провайдер приоритетнее адреса из окружения. Для одного запуска задайте `--provider`. [Расширенные настройки](../advanced-configuration/#configuration-file)

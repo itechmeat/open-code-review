@@ -8,6 +8,10 @@ title: FAQ
 
 端末で `ocr config provider` を実行します。エージェントのモデルを使う場合は委託モードを選びます。 [モデル設定](../configuration/) · [デリゲーションモード](../integrations/delegate/)
 
+エラーの最後の行は解決チェーンの最後のソースを指しています。Claude Code をインストールしてログインする
+（`claude` を実行して `/login`）か、`PATH` の外にインストールしている場合は `OCR_CLAUDE_CODE_BIN`
+を設定すると、OCR は [`claude-code` provider](../configuration/#claude-code-subscription) にフォールバックします。
+
 ### `ocr llm test` が誤ったソースを表示する
 
 `Source` を確認します。保存済みプロバイダーは接続先の環境変数より優先されます。一時的な変更には `--provider` を使います。 [詳細設定](../advanced-configuration/#configuration-file)

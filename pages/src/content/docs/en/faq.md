@@ -8,6 +8,10 @@ title: FAQ
 
 Run `ocr config provider` in your terminal. If you want to use your coding agent’s model instead, choose the delegate skill. [Model Configuration](../configuration/) · [Delegation Mode](../integrations/delegate/)
 
+The last line of the error points to the final source in the chain: install Claude Code and log in
+(`claude`, then `/login`), or set `OCR_CLAUDE_CODE_BIN` when it is installed outside
+`PATH`, and OCR falls back to the [`claude-code` provider](../configuration/#claude-code-subscription).
+
 ### `ocr llm test` shows the wrong source
 
 Check the `Source` line. A saved provider takes precedence over endpoint environment variables. Use `--provider` to switch for one run. [Advanced Configuration](../advanced-configuration/#configuration-file)
