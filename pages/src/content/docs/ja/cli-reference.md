@@ -162,9 +162,10 @@ ocr review --format json --audience agent -o review.json
 | `3` | 部分的なレビュー。結果（指摘、`session_id`、カバレッジ）は出力されましたが、一部の対象ファイルが失敗しました（プロバイダーのレート制限やタイムアウトなど）。stderr にセッションが示されます。失敗したファイルは `ocr review --resume <session-id>` と同じ `--from`/`--to`/`--commit` でレビューしてください。`--max-tokens-budget` だけでスキップされたファイルは数えず、`--allow-partial` を付けると `0` になります。 |
 
 provider が実行全体でリクエストに応じなくなった場合（`claude-code` のサブスクリプション
-使用量上限など）、OCR は以降のグループをディスパッチせず、すでに得られた結果を保持し、
-再開のヒントの前に `[ocr] Run stopped early: <reason>` を出力します。その後 `3` で終了し、
-1 つもファイルがレビューされていなければ `1` で終了します。
+使用量上限やセッション上限など）、OCR は以降のファイルをディスパッチせず、すでに得られた結果を保持し、
+再開のヒントの前に `[ocr] Run stopped early: <reason>` を出力します。その後 `ocr review` は `3` で終了し、
+1 つもファイルがレビューされていなければ `1` で終了します。`ocr scan` は少なくとも 1 つの
+ファイルをスキャンしていれば `run_stopped` 警告とともに `0` で、そうでなければ `1` で終了します。
 
 厳密な CI では `status` が `complete` で `tool_calls.failure_by_tool.code_comment` が 0 か未設定であることを確認します。重要度は別途確認してください。分析の失敗は終了コードに影響しません。
 
