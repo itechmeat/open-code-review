@@ -25,7 +25,7 @@ Both review modes require Git 2.41 or later and the `ocr` CLI. Install the CLI
 with npm.
 
 ```bash
-npm install -g @alibaba-group/open-code-review
+npm install -g @itechmeat/open-code-review
 ```
 
 Configure the provider and model for OCR-managed reviews, then test the
