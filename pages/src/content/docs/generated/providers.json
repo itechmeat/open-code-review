@@ -28,6 +28,13 @@
     "auth": "external"
   },
   {
+    "name": "claude-code",
+    "protocol": "claude-code",
+    "baseUrl": "",
+    "envVar": "",
+    "auth": "ambient"
+  },
+  {
     "name": "dashscope",
     "protocol": "openai",
     "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
