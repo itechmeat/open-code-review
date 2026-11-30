@@ -17,3 +17,6 @@ start-keys/
 concurrency/
 health/
 runs-archive/
+probation/
+triggers/
+trigger-state/
